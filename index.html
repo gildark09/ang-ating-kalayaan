@@ -185,7 +185,7 @@ body.phone{overflow:auto}
           <div class="lob-l">
             <h1 class="anton">ANG ATING KALAYAAN</h1>
             <p>A JOURNEY THROUGH HISTORY</p>
-            <div class="steps"><b>1</b>Scan the QR code<br><b>2</b>Type your name and tap your group number<br><b>3</b>Answer 8 questions · 1 point each for your group</div>
+            <div class="steps"><b>1</b>Scan the QR code<br><b>2</b>Type your name and tap your group number<br><b>3</b>Answer 8 questions · <span id="rule">groups are ranked by average, so size doesn’t matter</span></div>
             <div class="btns" style="justify-content:flex-start"><button class="big" id="playBtn" type="button">▶ START</button><span class="sub" id="joined" style="align-self:center">0 joined</span></div>
           </div>
           <div class="qrbox"><b>SCAN TO JOIN</b><div class="qr" id="qr1"></div><small id="url"></small></div>
@@ -205,7 +205,7 @@ body.phone{overflow:auto}
     <button id="bMore">+10 s</button>
     <button id="bBoard">Standings</button>
     <button id="bLock">Groups: open</button>
-    <button id="bMode">Score: total</button>
+    <button id="bMode">Score: average</button>
     <button id="bPolls">Polls: on</button>
     <select id="secs" title="Seconds per question"><option value="15">15 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="45">45 s</option></select>
     <select id="jump" title="Jump to"></select>
@@ -237,7 +237,7 @@ const CONFIG = {
   videoDir: 'videos/'
 };
 const GROUPS = 8;
-const SEGS = {"c1": {"file": "c1.mp4", "duration": 0, "lines": []}, "a1": {"file": "a1.mp4", "duration": 0, "lines": []}, "c2": {"file": "c2.mp4", "duration": 0, "lines": []}, "a2": {"file": "a2.mp4", "duration": 0, "lines": []}, "c3": {"file": "c3.mp4", "duration": 0, "lines": []}, "a3": {"file": "a3.mp4", "duration": 0, "lines": []}, "c4": {"file": "c4.mp4", "duration": 0, "lines": []}, "a4": {"file": "a4.mp4", "duration": 0, "lines": []}, "c5": {"file": "c5.mp4", "duration": 0, "lines": []}, "a5": {"file": "a5.mp4", "duration": 0, "lines": []}, "c6": {"file": "c6.mp4", "duration": 0, "lines": []}, "a6": {"file": "a6.mp4", "duration": 0, "lines": []}, "c7": {"file": "c7.mp4", "duration": 0, "lines": []}, "a7": {"file": "a7.mp4", "duration": 0, "lines": []}, "c8": {"file": "c8.mp4", "duration": 0, "lines": []}, "a8": {"file": "a8.mp4", "duration": 0, "lines": []}, "c9": {"file": "c9.mp4", "duration": 0, "lines": []}};
+const SEGS = {"c1": {"file": "c1.mp4", "duration": 87.083, "lines": [{"id": "1.03-1", "start": 9.892, "dur": 5.05}, {"id": "1.04-1", "start": 16.958, "dur": 7.296}, {"id": "1.05-1", "start": 25.058, "dur": 11.163}, {"id": "1.06-1", "start": 36.975, "dur": 8.707}, {"id": "1.07-1", "start": 46.433, "dur": 5.013}, {"id": "1.08-1", "start": 52.183, "dur": 8.332}, {"id": "1.09-1", "start": 61.267, "dur": 5.932}, {"id": "1.10-1", "start": 67.933, "dur": 6.186}, {"id": "1.11-1", "start": 74.85, "dur": 4.065}, {"id": "1.11-2", "start": 79.095, "dur": 4.008}]}, "a1": {"file": "a1.mp4", "duration": 3.583, "lines": []}, "c2": {"file": "c2.mp4", "duration": 78.75, "lines": [{"id": "2.01-1", "start": 0.35, "dur": 4.891}, {"id": "2.02-1", "start": 5.975, "dur": 6.242}, {"id": "2.03-1", "start": 12.975, "dur": 6.737}, {"id": "2.04-1", "start": 20.475, "dur": 6.252}, {"id": "2.05-1", "start": 27.475, "dur": 5.358}, {"id": "2.06-1", "start": 33.6, "dur": 3.926}, {"id": "2.07-1", "start": 38.417, "dur": 3.078}, {"id": "2.08-1", "start": 43.133, "dur": 4.39}, {"id": "2.09-1", "start": 48.392, "dur": 4.279}, {"id": "2.10-1", "start": 53.433, "dur": 10.473}, {"id": "2.11-1", "start": 65.058, "dur": 4.786}, {"id": "2.11-2", "start": 70.025, "dur": 4.739}]}, "a2": {"file": "a2.mp4", "duration": 3.583, "lines": []}, "c3": {"file": "c3.mp4", "duration": 79.167, "lines": [{"id": "3.01-1", "start": 0.6, "dur": 3.537}, {"id": "3.02-1", "start": 5.2, "dur": 1.096}, {"id": "3.03-1", "start": 8.808, "dur": 4.301}, {"id": "3.04-1", "start": 13.85, "dur": 3.818}, {"id": "3.05-1", "start": 18.433, "dur": 7.863}, {"id": "3.06-1", "start": 27.058, "dur": 8.196}, {"id": "3.07-1", "start": 36.017, "dur": 7.574}, {"id": "3.08-1", "start": 44.35, "dur": 5.895}, {"id": "3.09-1", "start": 50.975, "dur": 5.797}, {"id": "3.09-2", "start": 56.952, "dur": 5.697}, {"id": "3.10-1", "start": 63.392, "dur": 3.86}, {"id": "3.11-1", "start": 68.017, "dur": 7.165}]}, "a3": {"file": "a3.mp4", "duration": 3.583, "lines": []}, "c4": {"file": "c4.mp4", "duration": 88.417, "lines": [{"id": "4.01-1", "start": 0.35, "dur": 5.589}, {"id": "4.02-1", "start": 6.683, "dur": 9.215}, {"id": "4.03-1", "start": 16.642, "dur": 5.972}, {"id": "4.04-1", "start": 23.35, "dur": 11.303}, {"id": "4.05-1", "start": 36.242, "dur": 5.732}, {"id": "4.06-1", "start": 43.275, "dur": 3.25}, {"id": "4.07-1", "start": 47.767, "dur": 3.55}, {"id": "4.08-1", "start": 52.058, "dur": 10.723}, {"id": "4.09-1", "start": 63.517, "dur": 6.573}, {"id": "4.10-1", "start": 70.9, "dur": 6.976}, {"id": "4.11-1", "start": 79.583, "dur": 4.24}]}, "a4": {"file": "a4.mp4", "duration": 3.583, "lines": []}, "c5": {"file": "c5.mp4", "duration": 100.25, "lines": [{"id": "5.01-1", "start": 2.7, "dur": 3.268}, {"id": "5.02-1", "start": 7.883, "dur": 2.424}, {"id": "5.02-2", "start": 10.488, "dur": 5.679}, {"id": "5.03-1", "start": 17.017, "dur": 3.899}, {"id": "5.04-1", "start": 21.683, "dur": 7.215}, {"id": "5.05-1", "start": 29.642, "dur": 8.048}, {"id": "5.06-1", "start": 38.433, "dur": 4.693}, {"id": "5.07-1", "start": 43.942, "dur": 3.945}, {"id": "5.07-2", "start": 48.067, "dur": 3.196}, {"id": "5.08-1", "start": 53.05, "dur": 7.907}, {"id": "5.09-1", "start": 62.892, "dur": 5.282}, {"id": "5.09-2", "start": 68.353, "dur": 6.257}, {"id": "5.10-1", "start": 75.35, "dur": 6.306}, {"id": "5.11-1", "start": 82.392, "dur": 6.807}, {"id": "5.12-1", "start": 89.933, "dur": 6.322}]}, "a5": {"file": "a5.mp4", "duration": 3.583, "lines": []}, "c6": {"file": "c6.mp4", "duration": 59.083, "lines": [{"id": "6.01-1", "start": 0.8, "dur": 5.151}, {"id": "6.01-2", "start": 6.131, "dur": 3.711}, {"id": "6.02-1", "start": 10.683, "dur": 3.099}, {"id": "6.03-1", "start": 14.517, "dur": 5.917}, {"id": "6.04-1", "start": 21.183, "dur": 6.985}, {"id": "6.05-1", "start": 28.933, "dur": 6.208}, {"id": "6.06-1", "start": 35.892, "dur": 7.23}, {"id": "6.07-1", "start": 43.892, "dur": 6.964}, {"id": "6.08-1", "start": 51.6, "dur": 3.512}]}, "a6": {"file": "a6.mp4", "duration": 3.583, "lines": []}, "c7": {"file": "c7.mp4", "duration": 89.667, "lines": [{"id": "7.01-1", "start": 0.6, "dur": 3.151}, {"id": "7.01-2", "start": 3.931, "dur": 2.215}, {"id": "7.01-3", "start": 6.327, "dur": 4.288}, {"id": "7.02-1", "start": 11.35, "dur": 5.788}, {"id": "7.03-1", "start": 17.892, "dur": 6.182}, {"id": "7.04-1", "start": 24.808, "dur": 4.5}, {"id": "7.04-2", "start": 29.489, "dur": 3.778}, {"id": "7.05-1", "start": 34.017, "dur": 5.219}, {"id": "7.06-1", "start": 39.975, "dur": 6.869}, {"id": "7.07-1", "start": 47.6, "dur": 5.625}, {"id": "7.08-1", "start": 53.975, "dur": 5.376}, {"id": "7.09-1", "start": 60.1, "dur": 8.841}, {"id": "7.10-1", "start": 69.683, "dur": 8.193}, {"id": "7.11-1", "start": 78.692, "dur": 5.974}]}, "a7": {"file": "a7.mp4", "duration": 3.583, "lines": []}, "c8": {"file": "c8.mp4", "duration": 80.833, "lines": [{"id": "8.01-1", "start": 0.35, "dur": 5.537}, {"id": "8.01-2", "start": 6.067, "dur": 4.488}, {"id": "8.02-1", "start": 11.308, "dur": 6.71}, {"id": "8.03-1", "start": 18.767, "dur": 3.751}, {"id": "8.04-1", "start": 23.267, "dur": 10.088}, {"id": "8.05-1", "start": 34.1, "dur": 4.408}, {"id": "8.05-2", "start": 38.688, "dur": 6.465}, {"id": "8.06-1", "start": 45.892, "dur": 3.59}, {"id": "8.07-1", "start": 50.225, "dur": 7.54}, {"id": "8.08-1", "start": 58.517, "dur": 3.807}, {"id": "8.09-1", "start": 63.058, "dur": 8.244}, {"id": "8.10-1", "start": 72.058, "dur": 4.773}]}, "a8": {"file": "a8.mp4", "duration": 3.583, "lines": []}, "c9": {"file": "c9.mp4", "duration": 95.5, "lines": [{"id": "9.01-1", "start": 1.4, "dur": 7.071}, {"id": "9.02-1", "start": 9.308, "dur": 4.407}, {"id": "9.03-1", "start": 14.475, "dur": 7.091}, {"id": "9.04-1", "start": 22.308, "dur": 10.55}, {"id": "9.05-1", "start": 33.6, "dur": 6.115}, {"id": "9.06-1", "start": 40.475, "dur": 7.242}, {"id": "9.07-1", "start": 48.475, "dur": 5.574}, {"id": "9.07-2", "start": 54.229, "dur": 2.864}, {"id": "9.08-1", "start": 57.85, "dur": 5.441}, {"id": "9.08-2", "start": 63.471, "dur": 3.781}, {"id": "9.09-1", "start": 68.017, "dur": 4.154}, {"id": "9.09-2", "start": 72.351, "dur": 2.796}, {"id": "9.10-1", "start": 76.342, "dur": 3.942}, {"id": "9.10-2", "start": 80.464, "dur": 8.395}, {"id": "9.11-1", "start": 90.442, "dur": 2.054}]}};
 const QUIZ = {"1": {"q": "For more than three centuries, which colonial power governed the Philippines before the 1898 Declaration of Independence?", "opts": ["United States", "Spain", "Japan", "Portugal"], "ans": "B"}, "2": {"q": "Which organization was founded by Andrés Bonifacio and others in 1892?", "opts": ["La Liga Filipina", "Propaganda Movement", "Katipunan", "Malolos Congress"], "ans": "C"}, "3": {"q": "Who was the revolutionary leader who returned to the Philippines from Hong Kong on May 19, 1898?", "opts": ["José Rizal", "Emilio Aguinaldo", "Andrés Bonifacio", "Apolinario Mabini"], "ans": "B"}, "4": {"q": "Who were the women who helped sew the Philippine flag in Hong Kong?", "opts": ["Gabriela Silang and Teresa Magbanua", "Gregoria de Jesus and Melchora Aquino", "Marcela Agoncillo, Lorenza Agoncillo, and Delfina Herbosa de Natividad", "Maria Clara and Sisa"], "ans": "C"}, "5": {"q": "Where was Philippine independence proclaimed on June 12, 1898?", "opts": ["Malolos, Bulacan", "Intramuros, Manila", "Kawit, Cavite", "Cebu City"], "ans": "C"}, "6": {"q": "Why was the June 12, 1898 proclamation not enough to guarantee internationally recognized Philippine sovereignty?", "opts": ["The Philippine flag had not yet been created.", "Proclaiming independence did not automatically guarantee international recognition.", "The Katipunan had already disappeared.", "The Declaration was never read publicly."], "ans": "B"}, "7": {"q": "Which treaty transferred the Philippines from Spain to the United States in 1898?", "opts": ["Treaty of Biak-na-Bato", "Treaty of Versailles", "Treaty of Paris", "Malolos Constitution"], "ans": "C"}, "8": {"q": "What is one of the most important lessons we can learn from the Declaration of Philippine Independence?", "opts": ["Independence was achieved by one person alone.", "History is only about memorizing dates.", "Freedom, unity, nationalism, and understanding our history are important responsibilities.", "Historical events no longer matter today."], "ans": "C"}};
 const POLLS = [
   {seg: 'c1', after: '1.04-1', q: 'Have you ever started a history assignment the night before it was due?'},
@@ -328,7 +328,7 @@ function phoneView() {
   const place = i => 1 + Array.from({length: GROUPS}, (_, k) => k + 1).filter(k => gInfo(k).n > 0 && gVal(k) > gVal(i)).length;
   function scoreBox() {
     const s = el('div', 'score');
-    for (const [v, label] of [[myPts(), 'your points'], [gVal(group), 'Group ' + group + (st.mode === 'avg' ? ' average' : ' points')], ['#' + place(group), 'group rank']]) {
+    for (const [v, label] of [[myPts(), 'your points'], [gVal(group), 'Group ' + group + (st.mode === 'avg' ? ' score' : ' points')], ['#' + place(group), 'group rank']]) {
       const d = el('div'); d.append(el('b', '', String(v)), document.createTextNode(label)); s.append(d);
     }
     return s;
@@ -452,8 +452,9 @@ function hostView() {
   const note = m => { const n = $('#note'); n.textContent = m; n.classList.remove('hidden'); clearTimeout(note.t); note.t = setTimeout(() => n.classList.add('hidden'), 7000); };
 
   /* ----- saved game ----- */
-  const fresh = () => ({g: 'k' + uid(), marks: {}, banned: {}, mode: 'total', locked: false, at: null, q: 0, seen: {}});
+  const fresh = () => ({g: 'k' + uid(), marks: {}, roster: {}, banned: {}, mode: 'avg', locked: false, at: null, q: 0, seen: {}});
   let game = json(store.get('kal-host', 'null'), null) || fresh();
+  game.roster = game.roster || {};
   const save = () => store.set('kal-host', JSON.stringify(game));
   save();
   let players = {}, seg = null, phase = 'lobby', cur = {}, round = '', picks = {}, ends = 0, dur = 20, timer = null, votes = {ab: {}, cd: {}}, refs = [], pollsOn = store.get('kal-polls', '1') === '1', revealTimer = null;
@@ -466,7 +467,15 @@ function hostView() {
     const p = pointsOf(), G = [];
     for (let i = 1; i <= GROUPS; i++) G.push({id: i, t: 0, n: 0, a: 0, members: []});
     for (const [id, pl] of Object.entries(players)) { const g = G[pl.group - 1]; g.n++; g.t += p[id] || 0; g.members.push({id, name: pl.name, pts: p[id] || 0}); }
-    for (const g of G) g.a = g.n ? Math.round(g.t / g.n * 100) / 100 : 0;
+    // fair average: each question counts (correct / members who had joined by then), so group size and late joiners don't matter
+    for (const q of Object.keys(game.marks)) {
+      const here = game.roster[q];
+      for (const g of G) {
+        const m = g.members.filter(x => !here || here[x.id]);
+        if (m.length) g.a += m.filter(x => game.marks[q][x.id]).length / m.length;
+      }
+    }
+    for (const g of G) g.a = Math.round(g.a * 100) / 100;
     return G;
   }
   const val = g => game.mode === 'avg' ? g.a : g.t;
@@ -521,6 +530,7 @@ function hostView() {
     $('#bReveal').disabled = phase !== 'ask'; $('#bMore').disabled = phase !== 'ask';
     $('#bLock').textContent = 'Groups: ' + (game.locked ? 'locked' : 'open');
     $('#bMode').textContent = 'Score: ' + (game.mode === 'avg' ? 'average' : 'total');
+    $('#rule').textContent = game.mode === 'avg' ? 'groups are ranked by average, so size doesn’t matter' : '1 point each for your group';
     $('#bPolls').textContent = 'Polls: ' + (pollsOn ? 'on' : 'off');
     $('#bPlay').textContent = seg && !video.paused ? 'Pause' : 'Play';
   }
@@ -565,7 +575,7 @@ function hostView() {
     $('#ansN').textContent = String(mineIds.length); $('#ansT').textContent = String(Object.keys(players).length);
   }
   function ask(n) {
-    stopAll(); seg = 'c' + n; game.q = n; delete game.marks[n]; save();
+    stopAll(); seg = 'c' + n; game.q = n; delete game.marks[n]; delete game.roster[n]; save();
     round = game.g + '-q' + n + '-' + uid();
     dur = +$('#secs').value || 20; ends = now() + dur * 1000; votes = {ab: {}, cd: {}};
     show('#qz');
@@ -594,6 +604,7 @@ function hostView() {
     for (const r of refs) r.off(); refs = [];
     picks = {};
     for (const [side, map] of [['ab', ['A', 'B']], ['cd', ['C', 'D']]]) for (const [id, v] of Object.entries(votes[side])) if (players[id]) picks[id] = map[v === 'B' ? 1 : 0];
+    game.roster[n] = {}; for (const id in players) game.roster[n][id] = 1;
     game.marks[n] = {}; for (const [id, k] of Object.entries(picks)) if (k === QUIZ[n].ans) game.marks[n][id] = 1;
     save();
     playClip('a' + n);
