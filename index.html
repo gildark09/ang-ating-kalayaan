@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ang Ating Kalayaan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#16101e;--ink:#faf6ee;--card:#faf6ee;--txt:#2c2028;--gold:#ffd682;--maroon:#6e2a2a;--a:#ce4842;--b:#3a6cbe;--c:#d69828;--d:#429264;--u:12px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 "Poppins",system-ui,sans-serif;overflow:hidden}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0}
+.hidden{display:none!important}
+h1,h2,h3{margin:0}
+.anton{font-family:"Anton",Impact,sans-serif;font-weight:400;letter-spacing:.01em}
+/* ---------------- presenter ---------------- */
+#wrap{position:fixed;inset:0;display:flex;flex-direction:column}
+#stageBox{flex:1;display:grid;place-items:center;min-height:0}
+#stage{position:relative;width:960px;height:540px;background:#000;overflow:hidden}
+#stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.layer{position:absolute;inset:0}
+.solid{background:radial-gradient(circle at 50% 30%,#3a2740,#16101e 70%)}
+#lobby{display:flex;flex-direction:column;padding:calc(var(--u)*2.2) calc(var(--u)*3);gap:calc(var(--u)*1.6)}
+.lob-top{display:flex;gap:calc(var(--u)*3);align-items:center}
+.lob-l{flex:1}
+.lob-l h1{font-size:calc(var(--u)*5.2);line-height:1.05;color:var(--gold)}
+.lob-l p{margin:.2em 0 0;font-size:calc(var(--u)*1.8);letter-spacing:.18em;color:#d8ccdf}
+.steps{margin:calc(var(--u)*1.4) 0;font-size:calc(var(--u)*1.45);line-height:2}
+.steps b{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--gold);color:var(--txt);margin-right:.6em}
+.big{background:var(--gold);color:var(--txt);border-radius:99px;font-weight:700;font-size:calc(var(--u)*1.9);padding:.55em 1.8em;box-shadow:0 calc(var(--u)*.4) 0 #b98f35}
+.big:hover{filter:brightness(1.06)}
+.ghost{background:#3a2d46;color:var(--ink);border-radius:99px;font-weight:600;font-size:calc(var(--u)*1.5);padding:.55em 1.4em}
+.qrbox{background:var(--card);color:var(--txt);border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*1);width:calc(var(--u)*21);text-align:center}
+.qrbox b{display:block;font-size:calc(var(--u)*1.7);margin-bottom:calc(var(--u)*.5)}
+.qrbox small{display:block;font-size:calc(var(--u)*.8);word-break:break-all;margin-top:calc(var(--u)*.4);color:#6a5a62}
+.qr{width:100%;aspect-ratio:1}
+.qr img,.qr canvas{width:100%!important;height:auto!important;image-rendering:pixelated}
+#tiles{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:calc(var(--u)*1)}
+.tile{background:#251b30;border:calc(var(--u)*.2) solid var(--gc);border-radius:calc(var(--u)*1.2);padding:calc(var(--u)*.7) calc(var(--u)*.9);overflow:hidden}
+.tile h3{display:flex;justify-content:space-between;font-size:calc(var(--u)*1.35);color:var(--gc)}
+.chips{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.35);margin-top:calc(var(--u)*.5)}
+.chip{background:var(--card);color:var(--txt);border-radius:99px;padding:.05em .7em;font-weight:600;font-size:calc(var(--u)*1.05)}
+/* question overlay (the cards are in the video) */
+#qz{pointer-events:none}
+#ring{position:absolute;left:45%;top:81%;width:10%;aspect-ratio:1}
+#ring svg{width:100%;height:100%}
+#ringN{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--u)*4);color:#fff6dc}
+#answered{position:absolute;left:5%;bottom:5%;font-weight:600;font-size:calc(var(--u)*1.9);background:#221a2ee8;border-radius:99px;padding:.35em 1.1em}
+#answered b{color:var(--gold);font-size:1.3em}
+#qzQr{position:absolute;right:1%;bottom:1.2%;width:8.4%;background:var(--card);border-radius:calc(var(--u)*.7);padding:calc(var(--u)*.5);color:var(--txt);text-align:center;font-weight:700;font-size:calc(var(--u)*.9)}
+.cnt{position:absolute;transform:translate(-50%,-50%);min-width:calc(var(--u)*5);height:calc(var(--u)*3.4);padding:0 .6em;white-space:nowrap;border-radius:99px;background:#221a2e;border:calc(var(--u)*.25) solid var(--gold);display:grid;place-items:center;font-weight:700;font-size:calc(var(--u)*1.7);animation:pop .45s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.2);opacity:0}}
+/* standings */
+#board,#final{display:flex;flex-direction:column;align-items:center;padding:calc(var(--u)*2.2) calc(var(--u)*5);gap:calc(var(--u)*1)}
+#board h2,#final h2{font-size:calc(var(--u)*4);color:var(--gold);line-height:1.1;text-align:center}
+.sub{font-size:calc(var(--u)*1.3);color:#d8ccdf}
+.rows{width:100%;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*.55)}
+.row{display:grid;grid-template-columns:calc(var(--u)*4) calc(var(--u)*11) 1fr calc(var(--u)*17);align-items:center;gap:calc(var(--u)*1);font-weight:700;font-size:calc(var(--u)*1.7);animation:slide .5s both}
+@keyframes slide{from{opacity:0;transform:translateX(calc(var(--u)*-4))}}
+.row .pos{font-family:"Anton";font-weight:400;color:var(--gold);text-align:right}
+.track{height:calc(var(--u)*2.7);background:#2a2036;border-radius:99px;overflow:hidden}
+.track i{display:block;height:100%;width:0;border-radius:99px;background:var(--gc);transition:width 1s cubic-bezier(.3,1.2,.4,1) .35s}
+.row .val{font-size:calc(var(--u)*1.35);color:#d8ccdf}
+.row .val b{color:#fff;font-size:calc(var(--u)*2)}
+.row.empty{opacity:.35}
+.row.top .track{box-shadow:0 0 calc(var(--u)*1.6) var(--gold)}
+.btns{display:flex;gap:calc(var(--u)*1.2);justify-content:center}
+#final .winner{font-size:calc(var(--u)*7);line-height:1.05;text-align:center;color:#fff;text-shadow:0 0 calc(var(--u)*2.4) var(--gold);animation:win .8s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes win{from{transform:scale(.4);opacity:0}}
+#tops{display:flex;gap:calc(var(--u)*1);flex-wrap:wrap;justify-content:center}
+#tops .chip{font-size:calc(var(--u)*1.4);padding:.25em 1em}
+#confetti{pointer-events:none;width:100%;height:100%;z-index:3}
+/* wheel */
+#wheel{background:radial-gradient(circle at 50% 45%,rgba(52,34,62,.96),rgba(10,7,16,.98));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*1.2);z-index:6}
+.wh{position:relative;width:calc(var(--u)*36);height:calc(var(--u)*36)}
+#whC{width:100%;height:100%}
+.ptr{position:absolute;left:50%;top:calc(var(--u)*-1.4);transform:translateX(-50%);border-left:calc(var(--u)*1.5) solid transparent;border-right:calc(var(--u)*1.5) solid transparent;border-top:calc(var(--u)*3) solid var(--gold);z-index:2}
+#whWin{font-weight:700;font-size:calc(var(--u)*3);color:var(--gold);text-align:center;min-height:1.5em}
+/* poll */
+#poll{background:rgba(12,9,18,.9);display:grid;place-items:center;text-align:center;padding:5%;z-index:5}
+.pl{width:100%}
+#plQ{font-size:calc(var(--u)*3.8);line-height:1.2;margin:calc(var(--u)*1.2) 0 calc(var(--u)*2.4)}
+.pill{display:inline-block;background:var(--gold);color:var(--txt);border-radius:99px;padding:.3em 1.1em;font-weight:700;letter-spacing:.1em;font-size:calc(var(--u)*1.25)}
+.pl-row{display:grid;grid-template-columns:calc(var(--u)*8) 1fr calc(var(--u)*8);gap:calc(var(--u)*1.2);align-items:center;font-weight:700;font-size:calc(var(--u)*2.4);margin-bottom:calc(var(--u)*1.2)}
+.pl-bar{height:calc(var(--u)*3.6);border-radius:99px;background:#2a2036;overflow:hidden}
+.pl-bar i{display:block;height:100%;width:0;background:#6ee7a0;transition:width .6s}
+.pl-row.n i{background:#ff8f8f}
+#plCnt{font-size:calc(var(--u)*1.5);color:#d8ccdf;margin:calc(var(--u)*1) 0 calc(var(--u)*1.6)}
+#rx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:4}
+.rxe{position:absolute;bottom:-8%;font-size:calc(var(--u)*4);text-align:center;animation:rxUp 3.4s ease-out forwards}
+.rxe small{display:block;font-size:calc(var(--u)*.95);font-weight:700;text-shadow:0 1px 3px #000}
+@keyframes rxUp{0%{transform:translateY(0) scale(.5);opacity:0}12%{opacity:1}100%{transform:translateY(-60vh);opacity:0}}
+#note{position:absolute;top:2%;right:2%;background:#000d;color:var(--gold);font-size:calc(var(--u)*1.1);padding:.4em .8em;border-radius:.4em;max-width:50%;z-index:8}
+#bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:7px 8px;background:#1d1627;border-top:1px solid #33263f}
+#bar button,#bar select{min-height:36px;padding:4px 11px;border-radius:8px;border:0;background:#32263f;color:#fff;font-weight:500;font-size:13px}
+#bar button:hover{background:#44335a}
+#bar button.hot{background:var(--maroon)}
+#bar button:disabled{opacity:.35;cursor:default}
+#bar button:focus-visible,#bar select:focus-visible{outline:2px solid var(--gold)}
+#conn{font-size:12px;color:#aab;white-space:nowrap}
+#conn i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#777;margin-right:5px}
+#conn.ok i{background:#3ddc84}#conn.bad i{background:#ff5d5d}
+body.nobar #bar{display:none}
+body.idle #stage,body.idle #stage *{cursor:none}
+/* ---------------- phone ---------------- */
+body.phone{overflow:auto}
+#phone{min-height:100vh;max-width:520px;margin:0 auto;display:flex;flex-direction:column;padding:14px 16px 20px}
+#phone header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
+#phone header>b{font-size:20px;color:var(--gold)}
+#who{display:flex;gap:6px;align-items:center}
+#whoChip{background:#2a2036;border:2px solid var(--gc,#555);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+#chg{background:none;color:#c9bdd6;font-size:12px;text-decoration:underline;padding:6px 0}
+#pmain{flex:1;display:flex;flex-direction:column;gap:12px}
+.pwait{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px}
+.pwait h2{font-size:32px;line-height:1.15}
+.pwait p{margin:0;color:#c9bdd6}
+.score{display:flex;gap:10px;width:100%;margin-top:14px}
+.score div{flex:1;background:#2a2036;border-radius:16px;padding:10px;font-size:12px;color:#c9bdd6}
+.score b{display:block;font-size:30px;color:#fff}
+.field{font-size:20px;padding:13px 15px;border-radius:14px;border:2px solid #4a3a5a;background:#221a2e;color:#fff;width:100%}
+.groups{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.groups button{background:#2a2036;color:#fff;border:3px solid var(--gc);border-radius:16px;padding:12px 0;font-size:24px;font-weight:700}
+.groups button.on{background:var(--gc);color:#16101e}
+.join{background:var(--gold);color:var(--txt);font-weight:700;font-size:19px;padding:14px;border-radius:14px}
+.join:disabled{opacity:.4}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);color:var(--txt);border-radius:20px;padding:12px 14px;border:4px solid var(--c1);min-height:78px;font-weight:600;font-size:16px;line-height:1.25}
+.opt .l{flex:none;width:50px;height:50px;border-radius:14px;background:var(--c1);color:#fff;display:grid;place-items:center;font:400 28px "Anton"}
+.opt.on{background:var(--c1);color:#fff;box-shadow:0 0 0 5px var(--gold)}
+.opt.on .l{background:#fff;color:var(--c1)}
+.opt.dim{opacity:.45}
+.pq{font-size:19px;font-weight:700;line-height:1.3}
+.tbar{height:10px;border-radius:9px;background:#2a2036;overflow:hidden}
+.tbar i{display:block;height:100%;background:var(--gold)}
+.msg{text-align:center;border-radius:12px;padding:10px;background:#2a2036;color:#d8ccdf;font-size:14px}
+.msg.good{background:#1d3a2a;color:#a9f0c8}.msg.bad{background:#3a1f28;color:#ffc0ca}
+.prow{display:flex;justify-content:space-between;background:#2a2036;border-left:6px solid var(--gc);border-radius:10px;padding:8px 12px;font-weight:600}
+.prow.me{outline:2px solid var(--gold)}
+.vrx{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.vrx button{font-size:28px;padding:8px 0;border-radius:14px;background:#2a2036}
+.vrx button:active{transform:scale(.9)}
+@media (prefers-reduced-motion:reduce){.row,.cnt,#final .winner{animation:none}}
+</style>
+</head>
+<body>
+<div id="wrap" class="hidden">
+  <div id="stageBox">
+    <div id="stage">
+      <video id="vid" playsinline preload="auto"></video>
+      <div id="qz" class="layer hidden">
+        <div id="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#221a2e"/><circle id="arc" cx="50" cy="50" r="41" fill="none" stroke="#ffd682" stroke-width="8" stroke-dasharray="257.6" transform="rotate(-90 50 50)"/></svg><div id="ringN" class="anton">20</div></div>
+        <div id="answered"><b id="ansN">0</b> of <span id="ansT">0</span> answered</div>
+        <div id="qzQr"><div class="qr" id="qr2"></div>Join</div>
+      </div>
+      <div id="cnts" class="layer hidden" style="pointer-events:none"></div>
+      <div id="board" class="layer solid hidden">
+        <h2 class="anton" id="bdTitle">GROUP STANDINGS</h2>
+        <div class="sub" id="bdSub"></div>
+        <div class="rows" id="bdRows"></div>
+        <div class="btns"><button class="ghost" id="bdSpin" type="button">🎡 Who can explain it?</button><button class="big" id="bdGo" type="button">Continue ▶</button></div>
+      </div>
+      <div id="final" class="layer solid hidden">
+        <h2 class="anton">AND THE WINNER IS…</h2>
+        <div class="winner anton" id="winner"></div>
+        <div class="rows" id="fnRows"></div>
+        <div class="sub">Top scorers</div>
+        <div id="tops"></div>
+      </div>
+      <div id="wheel" class="layer hidden">
+        <div class="wh"><div class="ptr"></div><canvas id="whC" width="900" height="900"></canvas></div>
+        <div id="whWin"></div>
+        <div class="btns"><button class="ghost" id="whAgain" type="button">Spin again</button><button class="big" id="whClose" type="button">Done</button></div>
+      </div>
+      <div id="poll" class="layer hidden"><div class="pl">
+        <div class="pill">ME TOO? · ANSWER ON YOUR PHONE</div>
+        <h2 id="plQ"></h2>
+        <div class="pl-row"><b>Yes</b><div class="pl-bar"><i id="plY"></i></div><span id="plYP">0%</span></div>
+        <div class="pl-row n"><b>No</b><div class="pl-bar"><i id="plN"></i></div><span id="plNP">0%</span></div>
+        <div id="plCnt">0 answers</div>
+        <button class="big" id="plGo" type="button">Continue ▶</button>
+      </div></div>
+      <div id="lobby" class="layer solid">
+        <div class="lob-top">
+          <div class="lob-l">
+            <h1 class="anton">ANG ATING KALAYAAN</h1>
+            <p>A JOURNEY THROUGH HISTORY</p>
+            <div class="steps"><b>1</b>Scan the QR code<br><b>2</b>Type your name and tap your group number<br><b>3</b>Answer 8 questions · 1 point each for your group</div>
+            <div class="btns" style="justify-content:flex-start"><button class="big" id="playBtn" type="button">▶ START</button><span class="sub" id="joined" style="align-self:center">0 joined</span></div>
+          </div>
+          <div class="qrbox"><b>SCAN TO JOIN</b><div class="qr" id="qr1"></div><small id="url"></small></div>
+        </div>
+        <div id="tiles"></div>
+      </div>
+      <canvas id="confetti" class="layer hidden"></canvas>
+      <div id="rx"></div>
+      <div id="note" class="hidden"></div>
+    </div>
+  </div>
+  <div id="bar">
+    <button id="bPlay">Play</button>
+    <button id="bSkip">Skip line</button>
+    <button id="bRestart">Restart scene</button>
+    <button id="bReveal" class="hot">Reveal answer</button>
+    <button id="bMore">+10 s</button>
+    <button id="bBoard">Standings</button>
+    <button id="bLock">Groups: open</button>
+    <button id="bMode">Score: total</button>
+    <button id="bPolls">Polls: on</button>
+    <select id="secs" title="Seconds per question"><option value="15">15 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="45">45 s</option></select>
+    <select id="jump" title="Jump to"></select>
+    <button id="bNew">New game</button>
+    <button id="bFull">Fullscreen</button>
+    <span id="conn"><i></i><span>connecting…</span></span>
+  </div>
+</div>
+
+<div id="phone" class="hidden">
+  <header><b class="anton">ANG ATING KALAYAAN</b><div id="who" class="hidden"><span id="whoChip"></span><button id="chg" type="button">Change</button></div></header>
+  <div id="pmain"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+/* ===== setup ===== */
+const CONFIG = {
+  firebase: {
+    apiKey: "AIzaSyAKvjQivsY9WXIJ1LDV1OEONfSgr6c0C7E",
+    authDomain: "behind-the-screen-vote.firebaseapp.com",
+    databaseURL: "https://behind-the-screen-vote-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "behind-the-screen-vote",
+    storageBucket: "behind-the-screen-vote.firebasestorage.app",
+    messagingSenderId: "306685503763",
+    appId: "1:306685503763:web:a4d279b41584cf3a48d2e6"
+  },
+  videoDir: 'videos/'
+};
+const GROUPS = 8;
+const SEGS = {"c1": {"file": "c1.mp4", "duration": 0, "lines": []}, "a1": {"file": "a1.mp4", "duration": 0, "lines": []}, "c2": {"file": "c2.mp4", "duration": 0, "lines": []}, "a2": {"file": "a2.mp4", "duration": 0, "lines": []}, "c3": {"file": "c3.mp4", "duration": 0, "lines": []}, "a3": {"file": "a3.mp4", "duration": 0, "lines": []}, "c4": {"file": "c4.mp4", "duration": 0, "lines": []}, "a4": {"file": "a4.mp4", "duration": 0, "lines": []}, "c5": {"file": "c5.mp4", "duration": 0, "lines": []}, "a5": {"file": "a5.mp4", "duration": 0, "lines": []}, "c6": {"file": "c6.mp4", "duration": 0, "lines": []}, "a6": {"file": "a6.mp4", "duration": 0, "lines": []}, "c7": {"file": "c7.mp4", "duration": 0, "lines": []}, "a7": {"file": "a7.mp4", "duration": 0, "lines": []}, "c8": {"file": "c8.mp4", "duration": 0, "lines": []}, "a8": {"file": "a8.mp4", "duration": 0, "lines": []}, "c9": {"file": "c9.mp4", "duration": 0, "lines": []}};
+const QUIZ = {"1": {"q": "For more than three centuries, which colonial power governed the Philippines before the 1898 Declaration of Independence?", "opts": ["United States", "Spain", "Japan", "Portugal"], "ans": "B"}, "2": {"q": "Which organization was founded by Andrés Bonifacio and others in 1892?", "opts": ["La Liga Filipina", "Propaganda Movement", "Katipunan", "Malolos Congress"], "ans": "C"}, "3": {"q": "Who was the revolutionary leader who returned to the Philippines from Hong Kong on May 19, 1898?", "opts": ["José Rizal", "Emilio Aguinaldo", "Andrés Bonifacio", "Apolinario Mabini"], "ans": "B"}, "4": {"q": "Who were the women who helped sew the Philippine flag in Hong Kong?", "opts": ["Gabriela Silang and Teresa Magbanua", "Gregoria de Jesus and Melchora Aquino", "Marcela Agoncillo, Lorenza Agoncillo, and Delfina Herbosa de Natividad", "Maria Clara and Sisa"], "ans": "C"}, "5": {"q": "Where was Philippine independence proclaimed on June 12, 1898?", "opts": ["Malolos, Bulacan", "Intramuros, Manila", "Kawit, Cavite", "Cebu City"], "ans": "C"}, "6": {"q": "Why was the June 12, 1898 proclamation not enough to guarantee internationally recognized Philippine sovereignty?", "opts": ["The Philippine flag had not yet been created.", "Proclaiming independence did not automatically guarantee international recognition.", "The Katipunan had already disappeared.", "The Declaration was never read publicly."], "ans": "B"}, "7": {"q": "Which treaty transferred the Philippines from Spain to the United States in 1898?", "opts": ["Treaty of Biak-na-Bato", "Treaty of Versailles", "Treaty of Paris", "Malolos Constitution"], "ans": "C"}, "8": {"q": "What is one of the most important lessons we can learn from the Declaration of Philippine Independence?", "opts": ["Independence was achieved by one person alone.", "History is only about memorizing dates.", "Freedom, unity, nationalism, and understanding our history are important responsibilities.", "Historical events no longer matter today."], "ans": "C"}};
+const POLLS = [
+  {seg: 'c1', after: '1.04-1', q: 'Have you ever started a history assignment the night before it was due?'},
+  {seg: 'c2', after: '2.07-1', q: 'Do you believe that words can change a country?'},
+  {seg: 'c5', after: '5.09-2', q: 'Have you ever really thought about our flag during a flag ceremony?'},
+  {seg: 'c8', after: '8.02-1', q: 'Do you do something to mark Independence Day every June 12?'}];
+const REACTS = ['👏', '😮', '😂', '❤️'];
+const GCOL = ['#ff6b6b', '#5aa9ff', '#ffc94d', '#58d68d', '#c98bff', '#ff9a56', '#4fd6d6', '#ff82c2'];
+const OCOL = ['#ce4842', '#3a6cbe', '#d69828', '#429264'];
+const LETTERS = ['A', 'B', 'C', 'D'];
+const NQ = Object.keys(QUIZ).length;
+
+/* ===== helpers ===== */
+const $ = s => document.querySelector(s);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const encName = n => encodeURIComponent(n).replace(/\./g, '%2E').replace(/~/g, '%7E').replace(/_/g, '%5F');
+const decName = n => { try { return decodeURIComponent(n) || 'Guest'; } catch (e) { return 'Guest'; } };
+const cleanName = n => String(n || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
+const store = {get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }};
+const json = (s, d) => { try { return JSON.parse(s) || d; } catch (e) { return d; } };
+const uid = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
+const validGroup = g => Number.isInteger(g) && g >= 1 && g <= GROUPS;
+function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('load ' + src)); document.head.appendChild(s); }); }
+const FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
+let fdb = null, offset = 0;
+const now = () => Date.now() + offset;
+async function initFirebase() {
+  try {
+    await loadScript(FB + 'firebase-app-compat.js'); await loadScript(FB + 'firebase-database-compat.js');
+    if (!firebase.apps.length) firebase.initializeApp(CONFIG.firebase);
+    fdb = firebase.database();
+    fdb.ref('.info/serverTimeOffset').on('value', s => { offset = s.val() || 0; });
+    return fdb;
+  } catch (e) { console.warn(e); return null; }
+}
+const joinUrl = () => location.href.split('#')[0].split('?')[0] + '#join';
+const smallTouch = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
+addEventListener('hashchange', () => location.reload());
+if (location.hash === '#join' || (smallTouch && location.hash !== '#host')) phoneView(); else hostView();
+
+/* =================================================== PHONE =================================================== */
+function phoneView() {
+  document.body.classList.add('phone'); $('#phone').classList.remove('hidden');
+  const main = $('#pmain');
+  let pid = store.get('kal-pid', ''); if (!pid) { pid = 'p' + uid(); store.set('kal-pid', pid); }
+  let name = cleanName(store.get('kal-name', '')), group = +store.get('kal-group', '0');
+  let st = null, editing = !name || !validGroup(group), err = '', lastView = '', tick = null;
+  let mine = json(store.get('kal-mine', '{}'), {});
+  const joined = () => name && validGroup(group);
+  const myKey = () => pid + '~' + group + '~' + encName(name);
+
+  function register() {
+    if (!fdb || !st || st.app !== 'kal' || !joined()) return;
+    const path = st.g + '-p', key = myKey(), old = json(store.get('kal-key', 'null'), null), up = {};
+    if (old && old.path === path && old.key !== key) up[path + '/' + old.key] = null;
+    up[path + '/' + key] = 'A';
+    store.set('kal-key', JSON.stringify({path, key}));
+    fdb.ref('live/votes').update(up).catch(e => { err = 'Could not join (' + e.code + '). Tell the presenter.'; render(true); });
+  }
+  function save(n, g) { name = n; group = g; store.set('kal-name', n); store.set('kal-group', String(g)); editing = false; err = ''; register(); render(true); }
+
+  function joinForm() {
+    const locked = st && st.locked && joined();
+    const f = el('form'); f.style.display = 'contents';
+    f.append(el('div', 'pq', joined() ? 'Change your name or group' : 'What’s your name?'));
+    const inp = el('input', 'field'); inp.maxLength = 20; inp.placeholder = 'Your first name'; inp.value = name; inp.autocomplete = 'given-name';
+    let pick = validGroup(group) ? group : 0;
+    const go = el('button', 'join', joined() ? 'Save' : 'Join'); go.type = 'submit';
+    const grid = el('div', 'groups');
+    const check = () => { go.disabled = !cleanName(inp.value) || !pick; };
+    for (let i = 1; i <= GROUPS; i++) {
+      const b = el('button', i === pick ? 'on' : '', String(i)); b.type = 'button'; b.style.setProperty('--gc', GCOL[i - 1]); b.disabled = !!locked;
+      b.addEventListener('click', () => { pick = i; grid.querySelectorAll('button').forEach((x, k) => x.classList.toggle('on', k + 1 === i)); check(); });
+      grid.append(b);
+    }
+    inp.addEventListener('input', check);
+    f.append(inp, el('div', 'pq', 'Which group are you in?'), grid, go);
+    if (locked) f.append(el('div', 'msg', 'Groups are locked now. You can still change your name.'));
+    f.addEventListener('submit', e => { e.preventDefault(); const n = cleanName(inp.value); if (n && pick) save(n, pick); });
+    check();
+    return [f];
+  }
+
+  const waitBox = (title, sub) => { const w = el('div', 'pwait'); w.append(el('h2', 'anton', title), el('p', '', sub)); return w; };
+  const myPts = () => (st.pts && st.pts[pid]) || 0;
+  const gInfo = i => (st.grp && (st.grp[i] || st.grp[String(i)])) || {t: 0, n: 0, a: 0};
+  const gVal = i => st.mode === 'avg' ? gInfo(i).a : gInfo(i).t;
+  const place = i => 1 + Array.from({length: GROUPS}, (_, k) => k + 1).filter(k => gInfo(k).n > 0 && gVal(k) > gVal(i)).length;
+  function scoreBox() {
+    const s = el('div', 'score');
+    for (const [v, label] of [[myPts(), 'your points'], [gVal(group), 'Group ' + group + (st.mode === 'avg' ? ' average' : ' points')], ['#' + place(group), 'group rank']]) {
+      const d = el('div'); d.append(el('b', '', String(v)), document.createTextNode(label)); s.append(d);
+    }
+    return s;
+  }
+  function reactBar() {
+    const bar = el('div', 'vrx');
+    REACTS.forEach((e, i) => { const b = el('button', '', e); b.type = 'button'; b.addEventListener('click', () => react(i)); bar.append(b); });
+    return bar;
+  }
+  let lastRx = 0, rxN = 0;
+  function react(i) {
+    const t = now(); if (!fdb || !st || t - lastRx < 700) return; lastRx = t;
+    const ref = fdb.ref('live/votes/' + st.g + '-rx/' + t.toString(36) + '_' + i + '_' + (rxN++) + '_' + myKey());
+    ref.set('A').then(() => setTimeout(() => ref.remove(), 5000)).catch(() => {});
+    if (navigator.vibrate) navigator.vibrate(15);
+  }
+  function choose(k) {
+    if (!st || st.phase !== 'ask' || now() > st.ends + 1500) return;
+    const r = st.round, up = {};
+    up[r + 'ab/' + pid] = k < 2 ? (k === 0 ? 'A' : 'B') : null;
+    up[r + 'cd/' + pid] = k >= 2 ? (k === 2 ? 'A' : 'B') : null;
+    mine = {[r]: LETTERS[k]}; store.set('kal-mine', JSON.stringify(mine)); err = ''; render(true);
+    fdb.ref('live/votes').update(up).catch(e => { err = 'Your answer did not go through. Tap it again. (' + e.code + ')'; mine = {}; render(true); });
+  }
+  function questionView(open) {
+    const out = [el('div', 'pq', 'Q' + st.q + '. ' + st.text)];
+    const pick = mine[st.round];
+    if (open) { const t = el('div', 'tbar'), i = el('i'); t.append(i); out.unshift(t); }
+    st.opts.forEach((o, k) => {
+      const b = el('button', 'opt' + (pick === LETTERS[k] ? ' on' : (!open && pick ? ' dim' : ''))); b.type = 'button'; b.style.setProperty('--c1', OCOL[k]); b.disabled = !open;
+      b.append(el('span', 'l', LETTERS[k]), el('span', '', o)); b.addEventListener('click', () => choose(k)); out.push(b);
+    });
+    if (open) out.push(el('div', 'msg', pick ? 'Locked in ' + pick + '. You can still change it until time is up.' : 'Tap your answer!'));
+    else out.push(el('div', 'msg', 'Time is up! Look at the screen.'));
+    return out;
+  }
+  function revealView() {
+    const pick = mine[st.round], right = pick === st.ans, w = el('div', 'pwait');
+    w.append(el('h2', 'anton', right ? 'CORRECT! +1 🎉' : pick ? 'NOT QUITE' : 'NO ANSWER'));
+    w.append(el('div', 'msg ' + (right ? 'good' : 'bad'), 'Answer: ' + st.ans + ' · ' + st.opts[LETTERS.indexOf(st.ans)]));
+    w.append(scoreBox());
+    return [w];
+  }
+  function ranking() {
+    const rows = [];
+    const order = Array.from({length: GROUPS}, (_, k) => k + 1).filter(k => gInfo(k).n > 0).sort((x, y) => gVal(y) - gVal(x) || x - y);
+    for (const k of order) {
+      const r = el('div', 'prow' + (k === group ? ' me' : '')); r.style.setProperty('--gc', GCOL[k - 1]);
+      r.append(el('span', '', '#' + place(k) + '  Group ' + k), el('span', '', gVal(k) + (st.mode === 'avg' ? ' avg' : gVal(k) === 1 ? ' pt' : ' pts'))); rows.push(r);
+    }
+    return rows;
+  }
+  function pollView() {
+    const out = [el('div', 'pq', st.text)];
+    const pick = mine[st.round];
+    [['Yes', 'A', 3], ['No', 'B', 0]].forEach(([label, v, c]) => {
+      const b = el('button', 'opt' + (pick === v ? ' on' : '')); b.type = 'button'; b.style.setProperty('--c1', OCOL[c]);
+      b.append(el('span', 'l', label[0]), el('span', '', label));
+      b.addEventListener('click', () => { mine = {[st.round]: v}; store.set('kal-mine', JSON.stringify(mine)); fdb.ref('live/votes/' + st.round + '/' + pid).set(v).catch(() => {}); render(true); });
+      out.push(b);
+    });
+    out.push(el('div', 'msg', 'Just for fun, no points.'));
+    return out;
+  }
+
+  function render(force) {
+    const who = $('#who');
+    who.classList.toggle('hidden', !joined() || editing);
+    if (joined()) { $('#whoChip').textContent = name + ' · Group ' + group; $('#whoChip').style.setProperty('--gc', GCOL[group - 1]); }
+    $('#chg').textContent = st && st.locked ? 'Edit name' : 'Change';
+    let view, nodes;
+    if (!fdb) { view = 'offline'; nodes = () => [waitBox('CONNECTING…', 'If this stays here, check your internet and reload.')]; }
+    else if (!st || st.app !== 'kal') { view = 'closed'; nodes = () => [waitBox('ALMOST THERE', 'Waiting for the presenter to open the game.')]; }
+    else if (editing || !joined()) { view = 'join' + st.locked; nodes = joinForm; }
+    else if (st.phase === 'ask') { view = 'ask' + st.round + (mine[st.round] || ''); nodes = () => questionView(true); }
+    else if (st.phase === 'closed') { view = 'closed' + st.round; nodes = () => questionView(false); }
+    else if (st.phase === 'reveal') { view = 'reveal' + st.round + myPts() + gVal(group); nodes = revealView; }
+    else if (st.phase === 'poll') { view = 'poll' + st.round + (mine[st.round] || ''); nodes = pollView; }
+    else if (st.phase === 'board') { view = 'board' + JSON.stringify(st.grp) + st.mode + group; nodes = () => [el('div', 'pq', 'Group standings'), scoreBox(), ...ranking()]; }
+    else if (st.phase === 'end') {
+      view = 'end' + JSON.stringify(st.grp) + st.mode + group;
+      nodes = () => { const win = place(group) === 1; return [waitBox(win ? 'YOUR GROUP WINS! 🏆' : 'THANKS FOR PLAYING!', 'Mabuhay ang Pilipinas!'), scoreBox(), ...ranking()]; };
+    }
+    else { view = 'wait' + st.phase + myPts() + gVal(group) + group; nodes = () => { const w = waitBox(st.phase === 'film' ? 'WATCH THE SCREEN 🎬' : 'YOU’RE IN!', st.phase === 'film' ? 'A question is coming. Keep this page open.' : 'Keep this page open. The movie starts soon.'); w.append(scoreBox()); return [w]; }; }
+    const full = view + err;
+    if (!force && full === lastView) return;
+    lastView = full;
+    const list = nodes();
+    if (err) list.push(el('div', 'msg bad', err));
+    if (joined() && !editing && st && st.app === 'kal') list.push(reactBar());
+    main.replaceChildren(...list);
+  }
+  $('#chg').addEventListener('click', () => { editing = true; render(true); });
+  clearInterval(tick);
+  tick = setInterval(() => { const i = document.querySelector('.tbar i'); if (i && st && st.ends) i.style.width = Math.max(0, Math.min(1, (st.ends - now()) / (st.dur * 1000))) * 100 + '%'; }, 200);
+  render(true);
+  initFirebase().then(db => {
+    if (!db) { main.replaceChildren(waitBox('CAN’T CONNECT', 'Check your internet and reload.')); return; }
+    let seenG = '';
+    db.ref('live/state').on('value', s => {
+      const prev = st; st = s.val();
+      if (st && st.app === 'kal' && st.g !== seenG) { seenG = st.g; register(); }
+      if (prev && st && prev.g !== st.g) mine = {};
+      render(false);
+    }, e => { err = 'Cannot read the game (' + e.code + ').'; render(true); });
+    db.ref('.info/connected').on('value', c => { if (c.val()) register(); });
+    render(true);
+  });
+}
+
+/* =================================================== HOST =================================================== */
+function hostView() {
+  $('#wrap').classList.remove('hidden');
+  const stage = $('#stage'), bar = $('#bar'), video = $('#vid');
+  function fit() {
+    const bh = document.body.classList.contains('nobar') ? 0 : bar.offsetHeight;
+    const w = Math.floor(Math.min(innerWidth, (innerHeight - bh) * 16 / 9));
+    stage.style.width = w + 'px'; stage.style.height = Math.floor(w * 9 / 16) + 'px'; stage.style.setProperty('--u', (w / 100) + 'px');
+  }
+  addEventListener('resize', fit); new ResizeObserver(fit).observe(bar); fit();
+  const note = m => { const n = $('#note'); n.textContent = m; n.classList.remove('hidden'); clearTimeout(note.t); note.t = setTimeout(() => n.classList.add('hidden'), 7000); };
+
+  /* ----- saved game ----- */
+  const fresh = () => ({g: 'k' + uid(), marks: {}, banned: {}, mode: 'total', locked: false, at: null, q: 0, seen: {}});
+  let game = json(store.get('kal-host', 'null'), null) || fresh();
+  const save = () => store.set('kal-host', JSON.stringify(game));
+  save();
+  let players = {}, seg = null, phase = 'lobby', cur = {}, round = '', picks = {}, ends = 0, dur = 20, timer = null, votes = {ab: {}, cd: {}}, refs = [], pollsOn = store.get('kal-polls', '1') === '1', revealTimer = null;
+  $('#secs').value = store.get('kal-secs', '20');
+  $('#secs').addEventListener('change', e => { store.set('kal-secs', e.target.value); e.target.blur(); });
+
+  /* ----- scores ----- */
+  const pointsOf = () => { const p = {}; for (const m of Object.values(game.marks)) for (const id in m) p[id] = (p[id] || 0) + 1; return p; };
+  function groups() {
+    const p = pointsOf(), G = [];
+    for (let i = 1; i <= GROUPS; i++) G.push({id: i, t: 0, n: 0, a: 0, members: []});
+    for (const [id, pl] of Object.entries(players)) { const g = G[pl.group - 1]; g.n++; g.t += p[id] || 0; g.members.push({id, name: pl.name, pts: p[id] || 0}); }
+    for (const g of G) g.a = g.n ? Math.round(g.t / g.n * 100) / 100 : 0;
+    return G;
+  }
+  const val = g => game.mode === 'avg' ? g.a : g.t;
+  const ranked = () => groups().sort((x, y) => (y.n > 0) - (x.n > 0) || val(y) - val(x) || x.id - y.id);
+
+  function publish(next) {
+    if (next) { cur = next; phase = next.phase; }
+    buttons();
+    if (!fdb) return;
+    const out = {app: 'kal', g: game.g, mode: game.mode, locked: game.locked, pts: pointsOf(), grp: {}};
+    for (const g of groups()) out.grp[g.id] = {t: g.t, n: g.n, a: g.a};
+    fdb.ref('live/state').set(Object.assign(out, cur)).catch(e => note('Phones are not connected: ' + e.code));
+  }
+  let pubT = null;
+  const publishSoon = () => { clearTimeout(pubT); pubT = setTimeout(() => publish(), 500); };
+
+  /* ----- lobby ----- */
+  function lobbyRender() {
+    const box = $('#tiles'); box.replaceChildren();
+    for (const g of groups()) {
+      const t = el('div', 'tile'); t.style.setProperty('--gc', GCOL[g.id - 1]);
+      const h = el('h3'); h.append(el('span', '', 'Group ' + g.id), el('span', '', String(g.n))); t.append(h);
+      const c = el('div', 'chips');
+      for (const m of g.members.sort((a, b) => a.name.localeCompare(b.name))) {
+        const chip = el('span', 'chip', m.name); chip.title = 'Double-click to remove';
+        chip.addEventListener('dblclick', () => { game.banned[m.id] = 1; delete players[m.id]; save(); lobbyRender(); publishSoon(); });
+        c.append(chip);
+      }
+      t.append(c); box.append(t);
+    }
+    const n = Object.keys(players).length;
+    $('#joined').textContent = n + (n === 1 ? ' person joined' : ' people joined');
+    $('#playBtn').textContent = game.at ? '▶ RESUME' : '▶ START';
+  }
+  function onPlayers(v) {
+    players = {};
+    for (const key in (v || {})) {
+      const [id, g, ...rest] = key.split('~');
+      if (!id || game.banned[id] || !validGroup(+g)) continue;
+      players[id] = {group: +g, name: cleanName(decName(rest.join('~'))) || 'Guest'};
+    }
+    lobbyRender();
+    if (!$('#board').classList.contains('hidden')) boardRender(false);
+    if (phase === 'ask') countAnswers();
+    publishSoon();
+  }
+
+  /* ----- layers ----- */
+  const LAYERS = ['#lobby', '#qz', '#cnts', '#board', '#final', '#wheel', '#poll', '#confetti'];
+  const show = (...ids) => { for (const l of LAYERS) $(l).classList.toggle('hidden', !ids.includes(l)); };
+  function buttons() {
+    $('#bReveal').disabled = phase !== 'ask'; $('#bMore').disabled = phase !== 'ask';
+    $('#bLock').textContent = 'Groups: ' + (game.locked ? 'locked' : 'open');
+    $('#bMode').textContent = 'Score: ' + (game.mode === 'avg' ? 'average' : 'total');
+    $('#bPolls').textContent = 'Polls: ' + (pollsOn ? 'on' : 'off');
+    $('#bPlay').textContent = seg && !video.paused ? 'Pause' : 'Play';
+  }
+
+  /* ----- sound for the question timer ----- */
+  const loop = new Audio(CONFIG.videoDir + 'quiz_loop.mp3'); loop.loop = true; loop.volume = .6;
+  let actx = null;
+  function beep(freq, len, vol) {
+    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+      o.type = 'square'; o.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(g); g.connect(actx.destination); o.start(); o.stop(t + len); } catch (e) {}
+  }
+
+  /* ----- film ----- */
+  function stopAll() {
+    clearInterval(timer); clearTimeout(revealTimer); loop.pause(); stopConfetti();
+    for (const r of refs) r.off(); refs = [];
+  }
+  function playClip(id, from = 0) {
+    stopAll(); seg = id;
+    game.at = id; save();
+    $('#jump').value = id.startsWith('a') ? 'c' + id.slice(1) : id;
+    show();
+    if (!video.src.endsWith(SEGS[id].file)) video.src = CONFIG.videoDir + SEGS[id].file;
+    video.currentTime = from;
+    video.play().then(buttons, buttons);
+    if (id.startsWith('c')) publish({phase: 'film'});
+  }
+  video.addEventListener('play', buttons); video.addEventListener('pause', buttons);
+  video.addEventListener('error', () => { if (seg) note('Could not load ' + SEGS[seg].file + '. Keep the videos folder next to index.html.'); });
+  video.addEventListener('ended', () => {
+    if (!seg) return;
+    const kind = seg[0], n = +seg.slice(1);
+    if (kind === 'c') { if (QUIZ[n]) ask(n); else finale(); }
+    else if (kind === 'a') board(n);
+  });
+  function next(n) { playClip('c' + (n + 1)); }
+
+  /* ----- question ----- */
+  function countAnswers() {
+    const ids = new Set([...Object.keys(votes.ab), ...Object.keys(votes.cd)]);
+    const mineIds = [...ids].filter(id => players[id]);
+    $('#ansN').textContent = String(mineIds.length); $('#ansT').textContent = String(Object.keys(players).length);
+  }
+  function ask(n) {
+    stopAll(); seg = 'c' + n; game.q = n; delete game.marks[n]; save();
+    round = game.g + '-q' + n + '-' + uid();
+    dur = +$('#secs').value || 20; ends = now() + dur * 1000; votes = {ab: {}, cd: {}};
+    show('#qz');
+    countAnswers();
+    publish({phase: 'ask', q: n, text: QUIZ[n].q, opts: QUIZ[n].opts, round, ends, dur});
+    if (fdb) for (const side of ['ab', 'cd']) { const r = fdb.ref('live/votes/' + round + side); r.on('value', s => { votes[side] = s.val() || {}; countAnswers(); }, e => note('Cannot read answers: ' + e.code)); refs.push(r); }
+    loop.currentTime = 0; loop.play().catch(() => {});
+    let last = -1;
+    const step = () => {
+      const left = Math.max(0, (ends - now()) / 1000), s = Math.ceil(left);
+      $('#ringN').textContent = String(s); $('#arc').style.strokeDashoffset = String(257.6 * (1 - left / dur));
+      if (s !== last) { last = s; if (s <= 5 && s > 0) beep(1250, .07, .06); }
+      if (left <= 0) reveal();
+    };
+    clearInterval(timer); timer = setInterval(step, 100); step();
+  }
+  async function reveal() {
+    if (phase !== 'ask') return;
+    const n = game.q;
+    clearInterval(timer); loop.pause(); beep(520, .45, .15);
+    publish({phase: 'closed', q: n, text: QUIZ[n].q, opts: QUIZ[n].opts, round});
+    show();
+    await new Promise(r => setTimeout(r, 700));
+    if (phase !== 'closed' || game.q !== n) return;
+    if (fdb) { try { for (const side of ['ab', 'cd']) votes[side] = (await fdb.ref('live/votes/' + round + side).once('value')).val() || {}; } catch (e) { note('Cannot read answers: ' + e.code); } }
+    for (const r of refs) r.off(); refs = [];
+    picks = {};
+    for (const [side, map] of [['ab', ['A', 'B']], ['cd', ['C', 'D']]]) for (const [id, v] of Object.entries(votes[side])) if (players[id]) picks[id] = map[v === 'B' ? 1 : 0];
+    game.marks[n] = {}; for (const [id, k] of Object.entries(picks)) if (k === QUIZ[n].ans) game.marks[n][id] = 1;
+    save();
+    playClip('a' + n);
+    phase = 'reveal'; cur = {phase: 'reveal', q: n, text: QUIZ[n].q, opts: QUIZ[n].opts, round, ans: QUIZ[n].ans};
+    revealTimer = setTimeout(() => { publish(cur); counts(n); }, 700);
+  }
+  function counts(n) {
+    const box = $('#cnts'); box.replaceChildren();
+    const tally = {A: 0, B: 0, C: 0, D: 0}; for (const k of Object.values(picks)) tally[k]++;
+    LETTERS.forEach((k, i) => {
+      const portrait = n === 3, x = portrait ? 100 + i * 440 + 360 : 120 + (i % 2) * 860 + 770, y = portrait ? 380 : 390 + Math.floor(i / 2) * 232;
+      const b = el('div', 'cnt', tally[k] + (tally[k] === 1 ? ' vote' : ' votes')); b.style.left = (x / 19.2) + '%'; b.style.top = (y / 10.8) + '%'; box.append(b);
+    });
+    box.classList.remove('hidden');
+  }
+
+  /* ----- standings and winner ----- */
+  function rows(box, anim) {
+    const R = ranked(), top = Math.max(1, ...R.map(val));
+    box.replaceChildren();
+    let place = 0, prev = null;
+    R.forEach((g, i) => {
+      if (g.n && val(g) !== prev) { place = i + 1; prev = val(g); }
+      const r = el('div', 'row' + (g.n ? '' : ' empty') + (g.n && place === 1 && val(g) > 0 ? ' top' : '')); r.style.setProperty('--gc', GCOL[g.id - 1]);
+      if (!anim) r.style.animation = 'none'; else r.style.animationDelay = (i * .07) + 's';
+      const name = el('span', '', 'Group ' + g.id); name.style.color = GCOL[g.id - 1];
+      const track = el('div', 'track'), fill = el('i'); track.append(fill);
+      const v = el('span', 'val'); v.append(el('b', '', String(val(g))), document.createTextNode(' ' + (game.mode === 'avg' ? 'avg' : val(g) === 1 ? 'pt' : 'pts') + ' · ' + g.n + (g.n === 1 ? ' member' : ' members')));
+      r.append(el('span', 'pos', g.n ? '#' + place : '–'), name, track, v); box.append(r);
+      if (anim) requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = (val(g) / top * 100) + '%'; }));
+      else { fill.style.transition = 'none'; fill.style.width = (val(g) / top * 100) + '%'; }
+    });
+  }
+  function boardRender(anim) {
+    $('#bdSub').textContent = 'After question ' + Object.keys(game.marks).length + ' of ' + NQ + ' · ranked by ' + (game.mode === 'avg' ? 'average points per member' : 'total points');
+    rows($('#bdRows'), anim);
+  }
+  let boardBack = null;
+  function board(n) {
+    clearTimeout(revealTimer);
+    $('#bdGo').textContent = 'Continue ▶'; boardBack = () => next(n);
+    show('#board'); boardRender(true);
+    publish({phase: 'board'});
+  }
+  function toggleBoard() {
+    if (!$('#board').classList.contains('hidden')) { if ($('#bdGo').textContent === 'Back ▶' && boardBack) boardBack(); return; }
+    if (phase === 'ask' || phase === 'closed') return;
+    const was = LAYERS.filter(l => !$(l).classList.contains('hidden')), playing = !video.paused, before = cur;
+    video.pause();
+    $('#bdGo').textContent = 'Back ▶';
+    boardBack = () => { show(...was); publish(before); if (playing) video.play(); boardBack = null; };
+    show('#board'); boardRender(true); publish({phase: 'board'});
+  }
+  function finale() {
+    stopAll();
+    const R = ranked().filter(g => g.n), best = R.length ? val(R[0]) : 0, win = R.filter(g => val(g) === best);
+    $('#winner').textContent = !R.length ? 'NOBODY JOINED' : best === 0 ? 'NO POINTS YET' : win.length === 1 ? 'GROUP ' + win[0].id + '!' : 'A TIE! GROUPS ' + (ids => ids.slice(0, -1).join(', ') + ' & ' + ids[ids.length - 1])(win.map(g => g.id));
+    show('#final', '#confetti'); rows($('#fnRows'), true);
+    const people = groups().flatMap(g => g.members.map(m => ({...m, g: g.id}))).filter(m => m.pts > 0).sort((a, b) => b.pts - a.pts || a.name.localeCompare(b.name)).slice(0, 5);
+    const box = $('#tops'); box.replaceChildren(...people.map((m, i) => el('span', 'chip', (i + 1) + '. ' + m.name + ' (G' + m.g + ') · ' + m.pts + '/' + NQ)));
+    publish({phase: 'end'});
+    startConfetti();
+  }
+  let confettiRaf = 0;
+  function startConfetti() {
+    const cv = $('#confetti'), g = cv.getContext('2d'); cv.width = stage.clientWidth; cv.height = stage.clientHeight;
+    const P = Array.from({length: 160}, () => ({x: Math.random() * cv.width, y: -Math.random() * cv.height, v: 1.2 + Math.random() * 2.2, s: 5 + Math.random() * 7, a: Math.random() * 6, c: GCOL[Math.floor(Math.random() * 8)]}));
+    const t0 = performance.now();
+    const frame = t => { g.clearRect(0, 0, cv.width, cv.height); for (const p of P) { p.y += p.v; p.a += .08; if (p.y > cv.height && t - t0 < 9000) p.y = -10; g.fillStyle = p.c; g.fillRect(p.x + Math.sin(p.a) * 12, p.y, p.s, p.s * (.35 + .35 * Math.abs(Math.cos(p.a)))); } if (t - t0 < 16000) confettiRaf = requestAnimationFrame(frame); else g.clearRect(0, 0, cv.width, cv.height); };
+    cancelAnimationFrame(confettiRaf); confettiRaf = requestAnimationFrame(frame);
+  }
+  function stopConfetti() { cancelAnimationFrame(confettiRaf); }
+
+  /* ----- spin the wheel ----- */
+  let wheelAng = 0, spinning = false;
+  function entries() {
+    const right = Object.keys(game.marks[game.q] || {}).filter(id => players[id]);
+    const ids = right.length ? right : Object.keys(players);
+    return ids.map(id => ({n: players[id].name, g: players[id].group}));
+  }
+  function drawWheel(E, ang) {
+    const g = $('#whC').getContext('2d'), R = 440, N = E.length;
+    g.clearRect(0, 0, 900, 900); g.save(); g.translate(450, 450); g.rotate(ang);
+    for (let i = 0; i < N; i++) {
+      const a0 = i / N * 2 * Math.PI, a1 = (i + 1) / N * 2 * Math.PI;
+      g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, R, a0, a1); g.closePath(); g.fillStyle = GCOL[E[i].g - 1]; g.fill(); g.strokeStyle = '#faf6ee'; g.lineWidth = 4; g.stroke();
+      g.save(); g.rotate((a0 + a1) / 2); g.fillStyle = '#16101e'; g.textAlign = 'right'; g.textBaseline = 'middle';
+      g.font = '700 ' + Math.max(16, Math.min(44, 800 / N)) + 'px Poppins, system-ui, sans-serif';
+      g.fillText((E[i].n.length > 14 ? E[i].n.slice(0, 13) + '…' : E[i].n) + ' (G' + E[i].g + ')', R - 24, 0); g.restore();
+    }
+    g.restore();
+  }
+  function spin() {
+    if (spinning) return;
+    let E = entries(); if (!E.length) { note('Nobody has joined yet.'); return; }
+    if (E.length === 1) E = [E[0], E[0]];
+    $('#wheel').classList.remove('hidden'); $('#whWin').textContent = '';
+    const N = E.length, win = Math.floor(Math.random() * N), target = -Math.PI / 2 - (win + .5) / N * 2 * Math.PI;
+    const start = wheelAng % (2 * Math.PI); let end = target; while (end < start + 12 * Math.PI) end += 2 * Math.PI;
+    const t0 = performance.now(), time = 4500; let lastSlice = -1; spinning = true;
+    const frame = t => {
+      const u = Math.min(1, (t - t0) / time), a = start + (end - start) * (1 - Math.pow(1 - u, 4)); wheelAng = a; drawWheel(E, a);
+      const sl = Math.floor((((-Math.PI / 2 - a) / (2 * Math.PI)) % 1 + 1) % 1 * N); if (sl !== lastSlice) { lastSlice = sl; beep(1400, .04, .05); }
+      if (u < 1) requestAnimationFrame(frame); else { spinning = false; beep(520, .5, .2); $('#whWin').textContent = '🎤 ' + E[win].n + ' (Group ' + E[win].g + '), tell us why!'; }
+    };
+    requestAnimationFrame(frame);
+  }
+  $('#bdSpin').addEventListener('click', spin); $('#whAgain').addEventListener('click', spin);
+  $('#whClose').addEventListener('click', () => $('#wheel').classList.add('hidden'));
+
+  /* ----- me too? polls (no points) ----- */
+  const pollDone = new Set();
+  let pollRef = null;
+  function showPoll(y, n) {
+    const tot = y + n, py = tot ? Math.round(y / tot * 100) : 0, pn = tot ? 100 - py : 0;
+    $('#plY').style.width = py + '%'; $('#plN').style.width = pn + '%'; $('#plYP').textContent = py + '%'; $('#plNP').textContent = pn + '%';
+    $('#plCnt').textContent = tot + (tot === 1 ? ' answer' : ' answers');
+  }
+  function openPoll(i) {
+    pollDone.add(i); video.pause();
+    const p = POLLS[i], r = game.g + '-poll' + i + '-' + uid();
+    $('#plQ').textContent = p.q; showPoll(0, 0); show('#poll');
+    publish({phase: 'poll', text: p.q, round: r});
+    if (fdb) { pollRef = fdb.ref('live/votes/' + r); pollRef.on('value', s => { let y = 0, n = 0; for (const v of Object.values(s.val() || {})) v === 'A' ? y++ : n++; showPoll(y, n); }); refs.push(pollRef); }
+  }
+  function closePoll() { if (pollRef) { pollRef.off(); pollRef = null; } show(); publish({phase: 'film'}); video.play(); }
+  $('#plGo').addEventListener('click', closePoll);
+  video.addEventListener('timeupdate', () => {
+    if (!pollsOn || !seg || video.paused || !$('#poll').classList.contains('hidden')) return;
+    POLLS.forEach((p, i) => {
+      if (p.seg !== seg || pollDone.has(i)) return;
+      const l = SEGS[seg].lines.find(x => x.id === p.after); if (!l) return;
+      const t = l.start + l.dur + .15;
+      if (video.currentTime >= t && video.currentTime < t + 1.5) openPoll(i);
+    });
+  });
+
+  /* ----- reactions ----- */
+  function floatReact(i, who) {
+    const d = el('div', 'rxe', REACTS[i] || '👏'); d.style.left = (4 + Math.random() * 90) + '%'; d.append(el('small', '', who)); $('#rx').append(d); setTimeout(() => d.remove(), 3500);
+    while ($('#rx').children.length > 30) $('#rx').firstChild.remove();
+  }
+
+  /* ----- controls ----- */
+  function start() { if (game.at) { const n = +game.at.slice(1); if (game.at[0] === 'a') board(n); else playClip(game.at); } else playClip('c1'); }
+  function togglePlay() {
+    if (!$('#lobby').classList.contains('hidden')) return start();
+    if (!$('#poll').classList.contains('hidden')) return closePoll();
+    if (!$('#wheel').classList.contains('hidden')) return $('#wheel').classList.add('hidden');
+    if (!$('#board').classList.contains('hidden')) return boardBack && boardBack();
+    if (phase === 'ask' || phase === 'closed' || !$('#final').classList.contains('hidden')) return;
+    video.paused ? video.play() : video.pause();
+  }
+  function skipLine() { if (!seg || phase === 'ask') return; const t = video.currentTime, nx = SEGS[seg].lines.find(l => l.start > t + .2); video.currentTime = nx ? Math.max(0, nx.start - .2) : Math.max(0, video.duration - .4); }
+  function restart() { if (seg) playClip('c' + seg.slice(1)); }
+  const jump = $('#jump');
+  for (let n = 1; n <= 9; n++) { const o = el('option', '', n === 9 ? 'Finale' : 'Scene ' + n); o.value = 'c' + n; jump.append(o); }
+  for (const [v, t] of [['lobby', 'Lobby'], ['winner', 'Winner screen']]) { const o = el('option', '', t); o.value = v; jump.append(o); }
+  jump.addEventListener('change', () => {
+    const v = jump.value; jump.blur();
+    if (v === 'lobby') { stopAll(); video.pause(); seg = null; show('#lobby'); lobbyRender(); publish({phase: 'lobby'}); }
+    else if (v === 'winner') { video.pause(); finale(); }
+    else playClip(v);
+  });
+  $('#playBtn').addEventListener('click', start);
+  $('#bPlay').addEventListener('click', togglePlay); $('#bSkip').addEventListener('click', skipLine); $('#bRestart').addEventListener('click', restart);
+  $('#bReveal').addEventListener('click', reveal);
+  $('#bMore').addEventListener('click', () => { if (phase !== 'ask') return; ends += 10000; dur += 10; publish(Object.assign({}, cur, {ends, dur})); });
+  $('#bBoard').addEventListener('click', toggleBoard);
+  $('#bdGo').addEventListener('click', () => boardBack && boardBack());
+  $('#bLock').addEventListener('click', () => { game.locked = !game.locked; save(); publish(); });
+  $('#bMode').addEventListener('click', () => { game.mode = game.mode === 'avg' ? 'total' : 'avg'; save(); publish(); if (!$('#board').classList.contains('hidden')) boardRender(true); if (!$('#final').classList.contains('hidden')) finale(); });
+  $('#bPolls').addEventListener('click', () => { pollsOn = !pollsOn; store.set('kal-polls', pollsOn ? '1' : '0'); buttons(); });
+  $('#bNew').addEventListener('click', () => {
+    const b = $('#bNew');
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to erase scores'; setTimeout(() => { b.dataset.sure = ''; b.textContent = 'New game'; }, 3500); return; }
+    store.set('kal-host', JSON.stringify(fresh())); location.reload();
+  });
+  const full = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} };
+  $('#bFull').addEventListener('click', full);
+  let idleT = null; const wake = () => { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add('idle'), 2200); };
+  addEventListener('mousemove', wake); wake();
+  addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input,select,textarea')) return;
+    const k = e.key.toLowerCase();
+    if (k === ' ') { e.preventDefault(); togglePlay(); } else if (k === 'arrowright') skipLine(); else if (k === 'r') restart(); else if (k === 'v') reveal();
+    else if (k === 's') toggleBoard(); else if (k === 'p') spin(); else if (k === 'f') full(); else if (k === 'h') { document.body.classList.toggle('nobar'); fit(); }
+  });
+
+  /* ----- start ----- */
+  $('#url').textContent = joinUrl().replace(/^https?:\/\//, '');
+  for (const box of ['#qr1', '#qr2']) { try { new QRCode($(box), {text: joinUrl(), width: 512, height: 512, correctLevel: QRCode.CorrectLevel.M}); } catch (e) { $(box).textContent = 'QR unavailable'; } }
+  cur = {phase: 'lobby'};
+  show('#lobby'); lobbyRender(); buttons();
+  window.__kal = {get game() { return game; }, get players() { return players; }, onPlayers, ask, reveal, board, finale, playClip, spin, openPoll};
+  const conn = $('#conn');
+  initFirebase().then(db => {
+    if (!db) { conn.className = 'bad'; conn.lastChild.textContent = 'Phones: failed'; return; }
+    db.ref('.info/connected').on('value', s => { const on = !!s.val(); conn.className = on ? 'ok' : 'bad'; conn.lastChild.textContent = on ? 'Phones: connected' : 'Phones: offline'; });
+    publish();
+    db.ref('live/votes/' + game.g + '-p').on('value', s => onPlayers(s.val()), e => note('Cannot read players: ' + e.code));
+    db.ref('live/votes/' + game.g + '-rx').on('child_added', s => { const [ts, i, , ...rest] = s.key.split('_'); if (parseInt(ts, 36) < now() - 6000) return; const [id, , ...nm] = rest.join('_').split('~'); if (!game.banned[id]) floatReact(+i, decName(nm.join('~'))); });
+  });
+}
+}
+</script>
+</body>
+</html>
